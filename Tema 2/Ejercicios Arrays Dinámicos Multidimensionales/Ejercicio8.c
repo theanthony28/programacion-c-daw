@@ -1,0 +1,69 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int** crearMatriz(int filas, int cols);
+void liberarMatriz(int** mat, int filas);
+void imprimirMatriz(int* const* mat, int filas, int cols);
+void dibujarTrianguloArriba(int** mat, int filas, int cols, int f0, int c0);
+
+int main(void) {
+    int filas, cols, f0, c0;
+
+    printf("Introduce filas y columnas de la matriz: ");
+    if (scanf("%d %d", &filas, &cols) != 2 || filas <= 0 || cols <= 0) return 1;
+
+    int** matriz = crearMatriz(filas, cols);
+    if (matriz == NULL) return 1;
+
+    printf("Introduce el vertice inferior (fila 0-%d, col 0-%d): ", filas - 1, cols - 1);
+    if (scanf("%d %d", &f0, &c0) != 2 || f0 < 0 || f0 >= filas || c0 < 0 || c0 >= cols) {
+        liberarMatriz(matriz, filas);
+        return 1;
+    }
+
+    dibujarTrianguloArriba(matriz, filas, cols, f0, c0);
+    printf("\nTriangulo invertido:\n");
+    imprimirMatriz(matriz, filas, cols);
+
+    liberarMatriz(matriz, filas);
+    return 0;
+}
+
+int** crearMatriz(int filas, int cols) {
+    int** mat = malloc(filas * sizeof(*mat));
+    if (mat == NULL) return NULL;
+    for (int i = 0; i < filas; i++) {
+        mat[i] = calloc(cols, sizeof(**mat));
+        if (mat[i] == NULL) {
+            liberarMatriz(mat, i);
+            return NULL;
+        }
+    }
+    return mat;
+}
+
+void liberarMatriz(int** mat, int filas) {
+    if (mat == NULL) return;
+    for (int i = 0; i < filas; i++) free(mat[i]);
+    free(mat);
+}
+
+void imprimirMatriz(int* const* mat, int filas, int cols) {
+    for (int i = 0; i < filas; i++) {
+        for (int j = 0; j < cols; j++) printf("%d ", mat[i][j]);
+        printf("\n");
+    }
+}
+
+void dibujarTrianguloArriba(int** mat, int filas, int cols, int f0, int c0) {
+    (void)filas; // Evita warning de parametro no usado
+    for (int i = f0; i >= 0; i--) {
+        int radio = f0 - i;
+        int colIni = (c0 - radio < 0) ? 0 : c0 - radio;
+        int colFin = (c0 + radio >= cols) ? cols - 1 : c0 + radio;
+
+        for (int j = colIni; j <= colFin; j++) {
+            mat[i][j] = 1;
+        }
+    }
+}
